@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>common_1.py — Model Architecture Diagram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #FAFAF8; --surface: #FFFFFF; --border: rgba(0,0,0,0.09);
+    --text: #1a1a18; --muted: #6b6b67; --faint: #9c9a92;
+    --conv-bg: #E6F1FB; --conv-fg: #0C447C; --conv-bd: #185FA5;
+    --bn-bg: #FAEEDA; --bn-fg: #633806; --bn-bd: #854F0B;
+    --relu-bg: #E1F5EE; --relu-fg: #085041; --relu-bd: #0F6E56;
+    --pool-bg: #F1EFE8; --pool-fg: #444441; --pool-bd: #5F5E5A;
+    --up-bg: #FAECE7; --up-fg: #712B13; --up-bd: #993C1D;
+    --drop-bg: #FAEEDA; --drop-fg: #633806; --drop-bd: #BA7517;
+    --out-bg: #EEEDFE; --out-fg: #3C3489; --out-bd: #534AB7;
+    --in-bg: #EAF3DE; --in-fg: #27500A; --in-bd: #3B6D11;
+    --bottleneck-bg: #FCEBEB; --bottleneck-fg: #791F1F; --bottleneck-bd: #A32D2D;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18; --surface: #242422; --border: rgba(255,255,255,0.09);
+      --text: #e8e6df; --muted: #9c9a92; --faint: #6b6b67;
+      --conv-bg: #042C53; --conv-fg: #B5D4F4; --conv-bd: #378ADD;
+      --bn-bg: #412402; --bn-fg: #FAC775; --bn-bd: #EF9F27;
+      --relu-bg: #04342C; --relu-fg: #9FE1CB; --relu-bd: #1D9E75;
+      --pool-bg: #2C2C2A; --pool-fg: #D3D1C7; --pool-bd: #888780;
+      --up-bg: #4A1B0C; --up-fg: #F5C4B3; --up-bd: #D85A30;
+      --drop-bg: #412402; --drop-fg: #FAC775; --drop-bd: #BA7517;
+      --out-bg: #26215C; --out-fg: #CECBF6; --out-bd: #7F77DD;
+      --in-bg: #173404; --in-fg: #C0DD97; --in-bd: #639922;
+      --bottleneck-bg: #501313; --bottleneck-fg: #F7C1C1; --bottleneck-bd: #E24B4A;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'IBM Plex Sans Thai', sans-serif; background: var(--bg); color: var(--text); padding: 28px 24px 52px; }
+
+  h1 { font-size: 21px; font-weight: 600; margin-bottom: 3px; }
+  .subtitle { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; margin-bottom: 28px; }
+
+  /* ── section ── */
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 11px; font-weight: 500; letter-spacing: .7px; text-transform: uppercase;
+    color: var(--faint); font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 14px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── model grid ── */
+  .model-grid { display: flex; gap: 14px; align-items: flex-start; }
+  .model-col { flex: 1; min-width: 0; }
+  .model-head {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px 8px 0 0;
+    padding: 8px 12px; font-size: 12px; font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+  .model-head .note { font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 1px; font-family: 'IBM Plex Mono', monospace; }
+  .layers { background: var(--surface); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+
+  /* ── layer block ── */
+  .layer {
+    display: flex; align-items: center; gap: 8px;
+    border-radius: 5px; padding: 5px 8px;
+    font-size: 11.5px; line-height: 1.3;
+    border-left: 3px solid transparent;
+  }
+  .layer .lname { font-weight: 500; flex: 0 0 auto; min-width: 80px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  .layer .lparams { color: inherit; opacity: .75; flex: 1; font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+  .layer .lsize { font-size: 10.5px; font-family: 'IBM Plex Mono', monospace; opacity: .6; flex: 0 0 auto; text-align: right; }
+  .layer .ltag {
+    font-size: 9.5px; background: var(--bn-bg); color: var(--bn-fg);
+    border-radius: 3px; padding: 1px 5px; font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500; flex: 0 0 auto;
+  }
+
+  .lconv  { background: var(--conv-bg); color: var(--conv-fg); border-left-color: var(--conv-bd); }
+  .lbn    { background: var(--bn-bg);   color: var(--bn-fg);   border-left-color: var(--bn-bd); }
+  .lrelu  { background: var(--relu-bg); color: var(--relu-fg); border-left-color: var(--relu-bd); }
+  .lpool  { background: var(--pool-bg); color: var(--pool-fg); border-left-color: var(--pool-bd); }
+  .lup    { background: var(--up-bg);   color: var(--up-fg);   border-left-color: var(--up-bd); }
+  .ldrop  { background: var(--drop-bg); color: var(--drop-fg); border-left-color: var(--drop-bd); }
+  .linput { background: var(--in-bg);   color: var(--in-fg);   border-left-color: var(--in-bd); border-radius: 6px; }
+  .lout   { background: var(--out-bg);  color: var(--out-fg);  border-left-color: var(--out-bd); border-radius: 6px; }
+  .lbottleneck { background: var(--bottleneck-bg); color: var(--bottleneck-fg); border-left-color: var(--bottleneck-bd); border-radius: 6px; }
+
+  .layer-sep { height: 1px; background: var(--border); margin: 3px 0; }
+  .layer-label {
+    font-size: 10px; color: var(--faint); text-align: center;
+    font-family: 'IBM Plex Mono', monospace; padding: 2px 0; letter-spacing: .4px;
+  }
+
+  .arrow-down { text-align: center; color: var(--faint); font-size: 16px; padding: 2px 0; }
+
+  /* ── AE layout ── */
+  .ae-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+  .ae-arrow { font-size: 20px; color: var(--faint); text-align: center; padding: 0 4px; }
+  .bottleneck-box {
+    background: var(--bottleneck-bg); color: var(--bottleneck-fg);
+    border: 1.5px solid var(--bottleneck-bd); border-radius: 8px;
+    padding: 10px 12px; text-align: center; font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 500;
+    min-width: 80px;
+  }
+  .bottleneck-box .dim { font-size: 16px; font-weight: 600; display: block; margin-bottom: 2px; }
+
+  /* ── helpers ── */
+  .helper-grid { display: flex; gap: 12px; }
+  .helper-card {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .helper-card .hname { font-size: 12px; font-weight: 600; margin-bottom: 4px; font-family: 'IBM Plex Mono', monospace; }
+  .helper-card .hdesc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .helper-card .htag { display: inline-block; background: var(--conv-bg); color: var(--conv-fg); font-size: 10px; font-family: 'IBM Plex Mono', monospace; padding: 1px 6px; border-radius: 3px; margin-top: 5px; }
+
+  /* ── legend ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<h1>common_1.py — Mango Edition v2.2</h1>
+<p class="subtitle">Model architecture diagram · common_1.py</p>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--conv-bd)"></div>Conv2d</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--bn-bd)"></div>BatchNorm2d [A]</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--relu-bd)"></div>ReLU</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--pool-bd)"></div>AvgPool2d</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--up-bd)"></div>Upsample [C]</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--drop-bd)"></div>Dropout [B]</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PDN ARCHITECTURES
+═══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">PDN (Patch Descriptor Network) — 3 variants</div>
+  <div class="model-grid">
+
+    <!-- PDN Small -->
+    <div class="model-col">
+      <div class="model-head">
+        get_pdn_small()
+        <div class="note">Teacher small / Student small · out=384</div>
+      </div>
+      <div class="layers">
+        <div class="layer linput"><span class="lname">Input</span><span class="lparams">256×256×3</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">3→128, k=4</span><span class="lsize">253×253</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lpool"><span class="lname">AvgPool2d</span><span class="lparams">k=2, s=2</span><span class="lsize">126×126</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">128→256, k=4</span><span class="lsize">123×123</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lpool"><span class="lname">AvgPool2d</span><span class="lparams">k=2, s=2</span><span class="lsize">61×61</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">256→256, k=3</span><span class="lsize">59×59</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">256→384, k=4</span><span class="lsize">56×56</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lout"><span class="lname">Output</span><span class="lparams">56×56×384</span></div>
+      </div>
+    </div>
+
+    <!-- PDN Medium Teacher -->
+    <div class="model-col">
+      <div class="model-head">
+        get_pdn_medium()
+        <div class="note">Teacher medium only · checkpoint ต้องตรง</div>
+      </div>
+      <div class="layers">
+        <div class="layer linput"><span class="lname">Input</span><span class="lparams">256×256×3</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">3→256, k=4</span><span class="lsize">253×253</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lpool"><span class="lname">AvgPool2d</span><span class="lparams">k=2, s=2</span><span class="lsize">126×126</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">256→512, k=4</span><span class="lsize">123×123</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lpool"><span class="lname">AvgPool2d</span><span class="lparams">k=2, s=2</span><span class="lsize">61×61</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">512→512, k=1</span><span class="lsize">61×61</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">512→512, k=3</span><span class="lsize">59×59</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">512→384, k=4</span><span class="lsize">56×56</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">384→384, k=1</span><span class="lsize">56×56</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lout"><span class="lname">Output</span><span class="lparams">56×56×384</span></div>
+      </div>
+    </div>
+
+    <!-- PDN Medium Student (with BN) -->
+    <div class="model-col">
+      <div class="model-head">
+        get_pdn_medium_student()
+        <div class="note">[A] Student only · BatchNorm หลังทุก Conv</div>
+      </div>
+      <div class="layers">
+        <div class="layer linput"><span class="lname">Input</span><span class="lparams">256×256×3</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">3→256, k=4</span><span class="lsize">253×253</span></div>
+        <div class="layer lbn"><span class="lname">BatchNorm2d</span><span class="lparams">256</span><span class="ltag">[A]</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lpool"><span class="lname">AvgPool2d</span><span class="lparams">k=2, s=2</span><span class="lsize">126×126</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">256→512, k=4</span><span class="lsize">123×123</span></div>
+        <div class="layer lbn"><span class="lname">BatchNorm2d</span><span class="lparams">512</span><span class="ltag">[A]</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lpool"><span class="lname">AvgPool2d</span><span class="lparams">k=2, s=2</span><span class="lsize">61×61</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">512→512, k=1</span><span class="lsize">61×61</span></div>
+        <div class="layer lbn"><span class="lname">BatchNorm2d</span><span class="lparams">512</span><span class="ltag">[A]</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">512→512, k=3</span><span class="lsize">59×59</span></div>
+        <div class="layer lbn"><span class="lname">BatchNorm2d</span><span class="lparams">512</span><span class="ltag">[A]</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">512→384, k=4</span><span class="lsize">56×56</span></div>
+        <div class="layer lbn"><span class="lname">BatchNorm2d</span><span class="lparams">384</span><span class="ltag">[A]</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">384→384, k=1</span><span class="lsize">56×56</span></div>
+        <div class="layer-label">← no BN on final 1×1</div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lout"><span class="lname">Output</span><span class="lparams">56×56×768</span><span class="lsize">×2 (S-T+AE)</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     AUTOENCODER
+═══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">get_autoencoder() — Encoder · Bottleneck · Decoder</div>
+  <div class="ae-grid">
+
+    <!-- Encoder -->
+    <div class="model-col">
+      <div class="model-head">Encoder<div class="note">stride=2 downsampling</div></div>
+      <div class="layers">
+        <div class="layer linput"><span class="lname">Input</span><span class="lparams">256×256×3</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">3→32, k=4, s=2, p=1</span><span class="lsize">128×128</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">32→32, k=4, s=2, p=1</span><span class="lsize">64×64</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">32→64, k=4, s=2, p=1</span><span class="lsize">32×32</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, s=2, p=1</span><span class="lsize">16×16</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, s=2, p=1</span><span class="lsize">8×8</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=8</span><span class="lsize">1×1</span></div>
+        <div class="arrow-down">↓</div>
+      </div>
+    </div>
+
+    <!-- Bottleneck -->
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:48px">
+      <div class="bottleneck-box">
+        <span class="dim">1×1×64</span>
+        bottleneck
+      </div>
+      <div style="font-size:10px;color:var(--faint);font-family:'IBM Plex Mono',monospace;text-align:center">compressed<br>representation</div>
+    </div>
+
+    <!-- Decoder -->
+    <div class="model-col">
+      <div class="model-head">Decoder<div class="note">[B] Dropout 0.1 · [C] align_corners=False</div></div>
+      <div class="layers">
+        <div class="layer-label">↓ from bottleneck</div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=3, bilinear</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, p=2</span><span class="lsize">3×3</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer ldrop"><span class="lname">Dropout</span><span class="lparams">p=0.1</span><span class="ltag">[B]</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=8</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, p=2</span><span class="lsize">8×8</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer ldrop"><span class="lname">Dropout</span><span class="lparams">p=0.1</span><span class="ltag">[B]</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=15</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, p=2</span><span class="lsize">15×15</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer ldrop"><span class="lname">Dropout</span><span class="lparams">p=0.1</span><span class="ltag">[B]</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=32</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, p=2</span><span class="lsize">32×32</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer ldrop"><span class="lname">Dropout</span><span class="lparams">p=0.1</span><span class="ltag">[B]</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=63</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, p=2</span><span class="lsize">63×63</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer ldrop"><span class="lname">Dropout</span><span class="lparams">p=0.1</span><span class="ltag">[B]</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=127</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=4, p=2</span><span class="lsize">127×127</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer ldrop"><span class="lname">Dropout</span><span class="lparams">p=0.1</span><span class="ltag">[B]</span></div>
+        <div class="layer-sep"></div>
+        <div class="layer lup"><span class="lname">Upsample</span><span class="lparams">size=56</span><span class="ltag">[C]</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→64, k=3, p=1</span><span class="lsize">56×56</span></div>
+        <div class="layer lrelu"><span class="lname">ReLU</span></div>
+        <div class="layer lconv"><span class="lname">Conv2d</span><span class="lparams">64→384, k=3, p=1</span><span class="lsize">56×56</span></div>
+        <div class="arrow-down">↓</div>
+        <div class="layer lout"><span class="lname">Output</span><span class="lparams">56×56×384</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     HELPER CLASSES
+═══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">Utility classes &amp; functions</div>
+  <div class="helper-grid">
+    <div class="helper-card">
+      <div class="hname">_load_rgba_composite()</div>
+      <div class="hdesc">โหลด PNG โปร่งใส → composite บนพื้นขาว<br>แก้ pixel alpha=0 → (0,0,0) ดำ → anomaly noise ขอบ</div>
+      <div class="htag">[E] alpha-aware</div>
+    </div>
+    <div class="helper-card">
+      <div class="hname">ImageFolderWithoutTarget</div>
+      <div class="hdesc">ใช้สำหรับ train set<br>คืน tensor เดี่ยว (ไม่มี label)<br>ใช้ _load_rgba_composite ทุกภาพ</div>
+      <div class="htag">train / val</div>
+    </div>
+    <div class="helper-card">
+      <div class="hname">ImageFolderWithPath</div>
+      <div class="hdesc">ใช้สำหรับ test set<br>คืน (tensor, label, path)<br>path ใช้ดึง alpha mask ใน inference</div>
+      <div class="htag">test</div>
+    </div>
+    <div class="helper-card">
+      <div class="hname">InfiniteDataloader</div>
+      <div class="hdesc">wrap DataLoader ให้วน loop ไม่สิ้นสุด<br>ใช้ใน training loop zip() กับ penalty loader<br>reset iterator เมื่อ StopIteration</div>
+      <div class="htag">train loop</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
