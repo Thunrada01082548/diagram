@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="แปลงข้อความเป็น Mermaid diagram และแก้ไขผ่าน prompt โดยใช้ Graph JSON เป็น source of truth" />
+  <title>Text-to-Diagram Prompt Editor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">GRAPH JSON SOURCE OF TRUTH</p>
+      <h1>Text-to-Diagram</h1>
+      <p class="subtitle">สร้างและแก้ไข Mermaid workflow ผ่านภาษาธรรมชาติ พร้อม validation, repair และ version history</p>
+    </div>
+    <div class="header-actions">
+      <span id="connectionBadge" class="badge neutral">กำลังตรวจ backend</span>
+      <button id="undoButton" class="button secondary" disabled>ย้อนกลับ 1 เวอร์ชัน</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="left-column">
+      <article class="panel input-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step-number">01</span>
+            <h2>สร้าง Diagram</h2>
+          </div>
+        </div>
+        <label for="sourceText">ข้อความอธิบาย workflow</label>
+        <textarea id="sourceText" rows="9" placeholder="ตัวอย่าง: ผู้ใช้กรอกคำขอซื้อ จากนั้นหัวหน้าตรวจสอบ หากอนุมัติให้ส่งฝ่ายจัดซื้อ หากไม่อนุมัติให้ส่งกลับผู้ใช้แก้ไข"></textarea>
+        <div class="action-row">
+          <span id="sourceCounter" class="counter">0 ตัวอักษร</span>
+          <button id="generateButton" class="button primary">สร้าง diagram</button>
+        </div>
+      </article>
+
+      <article class="panel input-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step-number">02</span>
+            <h2>แก้ไขด้วย Prompt</h2>
+          </div>
+        </div>
+        <label for="editInstruction">คำสั่งแก้ไข</label>
+        <textarea id="editInstruction" rows="4" placeholder="ตัวอย่าง: เพิ่มขั้นตอนแจ้งเตือนผู้ขอหลังฝ่ายจัดซื้ออนุมัติ" disabled></textarea>
+        <div class="action-row">
+          <span class="hint">แก้เฉพาะ Graph JSON ปัจจุบัน</span>
+          <button id="editButton" class="button accent" disabled>แก้ไข</button>
+        </div>
+      </article>
+
+      <article class="panel status-panel">
+        <div class="panel-heading compact">
+          <div>
+            <span class="step-number">03</span>
+            <h2>Pipeline Status</h2>
+          </div>
+          <button id="clearLogButton" class="text-button">ล้าง log</button>
+        </div>
+        <div id="stageList" class="stage-list" aria-live="polite"></div>
+        <div id="errorBox" class="error-box hidden"></div>
+      </article>
+    </section>
+
+    <section class="center-column">
+      <article class="panel result-panel">
+        <div class="result-toolbar">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="diagram" role="tab">Diagram</button>
+            <button class="tab" data-tab="mermaid" role="tab">Mermaid</button>
+            <button class="tab" data-tab="json" role="tab">Graph JSON</button>
+          </div>
+          <div class="export-actions">
+            <button id="downloadMermaidButton" class="icon-button" disabled>บันทึก .mmd</button>
+            <button id="downloadJsonButton" class="icon-button" disabled>บันทึก .json</button>
+            <button id="downloadSvgButton" class="icon-button" disabled>บันทึกรูปภาพ .svg</button>
+            <button id="downloadPngButton" class="icon-button" disabled>บันทึกรูปภาพ .png</button>
+          </div>
+        </div>
+
+        <div id="diagramTab" class="tab-content active">
+          <div id="diagramEmpty" class="empty-state">
+            <div class="empty-icon">◇</div>
+            <h3>Diagram จะแสดงที่นี่</h3>
+            <p>กรอกคำอธิบาย workflow แล้วกด “สร้าง diagram”</p>
+          </div>
+          <div id="diagramCanvas" class="diagram-canvas hidden"></div>
+        </div>
+
+        <div id="mermaidTab" class="tab-content">
+          <pre id="mermaidCode" class="code-block">ยังไม่มี Mermaid code</pre>
+        </div>
+
+        <div id="jsonTab" class="tab-content">
+          <pre id="graphJson" class="code-block">ยังไม่มี Graph JSON</pre>
+        </div>
+      </article>
+    </section>
+
+    <aside class="right-column">
+      <article class="panel history-panel">
+        <div class="panel-heading compact">
+          <div>
+            <span class="step-number">04</span>
+            <h2>Version History</h2>
+          </div>
+          <button id="clearHistoryButton" class="text-button danger">ล้างทั้งหมด</button>
+        </div>
+        <p class="history-note">ระบบจะบันทึกเฉพาะ version ที่ Graph validation, Mermaid parse และ render ผ่านครบแล้ว</p>
+        <div id="historyList" class="history-list"></div>
+      </article>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

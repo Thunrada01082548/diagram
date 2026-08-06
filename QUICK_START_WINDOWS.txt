@@ -1,0 +1,27 @@
+TEXT-2-DIAGRAM: QUICK START FOR WINDOWS
+
+1) Extract this ZIP to a new folder. Do not mix it with an older copy.
+2) Install and open Docker Desktop.
+3) Open PowerShell in the extracted Text-2-Diagram folder.
+4) Run:
+   .\run_windows.bat
+5) On the first run, Notepad opens .env.
+6) Put your real key on this line:
+   OPENAI_API_KEY=sk-or-v1-...
+7) Save .env, close Notepad, and run again:
+   .\run_windows.bat
+8) Open http://localhost:8000
+9) Test all three APIs:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\smoke_test_windows.ps1
+10) Test outputs are saved in test_outputs\
+11) Stop the system with:
+   .\stop_windows.bat
+
+Main APIs:
+- POST /api/v1/graph/generate
+- POST /api/v1/graph/edit
+- POST /api/v1/graph/compile
+
+Windows compatibility note:
+- All .bat files are ASCII with CRLF line endings.
+- smoke_test_windows.ps1 is ASCII with CRLF line endings.

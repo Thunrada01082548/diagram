@@ -1,0 +1,25 @@
+export function getElements() {
+  return {
+    sourceText: document.querySelector("#sourceText"),
+    sourceCounter: document.querySelector("#sourceCounter"),
+    generateButton: document.querySelector("#generateButton"),
+    editInstruction: document.querySelector("#editInstruction"),
+    editButton: document.querySelector("#editButton"),
+    undoButton: document.querySelector("#undoButton"),
+    clearLogButton: document.querySelector("#clearLogButton"),
+    clearHistoryButton: document.querySelector("#clearHistoryButton"),
+    stageList: document.querySelector("#stageList"),
+    errorBox: document.querySelector("#errorBox"),
+    diagramEmpty: document.querySelector("#diagramEmpty"),
+    diagramCanvas: document.querySelector("#diagramCanvas"),
+    mermaidCode: document.querySelector("#mermaidCode"),
+    graphJson: document.querySelector("#graphJson"),
+    historyList: document.querySelector("#historyList"),
+    connectionBadge: document.querySelector("#connectionBadge"),
+    downloadMermaidButton: document.querySelector("#downloadMermaidButton"),
+    downloadJsonButton: document.querySelector("#downloadJsonButton"),
+    downloadSvgButton: document.querySelector("#downloadSvgButton"),
+    downloadPngButton: document.querySelector("#downloadPngButton"),
+    toast: document.querySelector("#toast"),
+  };
+}

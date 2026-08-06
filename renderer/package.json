@@ -1,0 +1,12 @@
+{
+  "name": "text-to-diagram-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node server.js"},
+  "dependencies": {
+    "express": "^4.21.2",
+    "mermaid": "^11.4.1",
+    "puppeteer": "^24.4.0"
+  }
+}

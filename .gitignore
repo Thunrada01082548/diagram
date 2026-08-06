@@ -1,0 +1,12 @@
+.env
+.venv/
+.runtime/
+test_outputs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+frontend/vendor/mermaid.esm.min.mjs
+renderer/node_modules/
+.DS_Store
+__MACOSX/
+*.zip

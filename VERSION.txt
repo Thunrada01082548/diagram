@@ -1,0 +1,6 @@
+Text-2-Diagram OpenRouter 3-API Windows Ready
+Version: 2.2.1
+Default provider: openrouter
+Default model: qwen/qwen3-8b
+API: generate, edit, compile
+Windows scripts: ASCII + CRLF
